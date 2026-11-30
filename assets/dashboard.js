@@ -5,19 +5,19 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const roleName={student:"Siswa",counselor:"Guru BK",admin:"Admin"};
 const navItems={
  student:[["overview","Ringkasan"],["assessment","Asesmen diri"],["career","Eksplorasi karier"],["plan","Rencana karier"],["consult","Konsultasi BK"],["resources","Materi edukasi"]],
- counselor:[["overview","Ringkasan"],["students","Data siswa"],["assessments","Hasil asesmen"],["plans","Perencanaan siswa"],["consultations","Konsultasi"],["resources","Materi karier"]],
- admin:[["overview","Ringkasan"],["users","Manajemen pengguna"],["resources","Manajemen konten"],["fields","Bidang karier"],["system","Sistem"]]
+ counselor:[["overview","Ringkasan"],["students","Data siswa"],["assessments","Hasil asesmen"],["plans","Perencanaan siswa"],["consultations","Konsultasi"],["resources","Materi karier"],["profile","Edit profil"]],
+ admin:[["overview","Ringkasan"],["users","Manajemen pengguna"],["resources","Manajemen konten"],["fields","Bidang karier"],["system","Sistem"],["profile","Edit profil"]]
 };
 function section(id,title,eyebrow,body){return `<section id="${id}" class="dash-section"><div class="section-title"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2></div>${body}</section>`;}
 function stat(label,id,desc){return `<article><small>${label}</small><b id="${id}">—</b><span>${desc}</span></article>`;}
 function table(headers,body,id=""){return `<div class="table-wrap"><table ${id?`id="${id}"`:""}><thead><tr>${headers.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${body||`<tr><td colspan="${headers.length}" class="muted">Belum ada data.</td></tr>`}</tbody></table></div>`;}
 function renderShell(){
  const role=profile.role, name=profile.full_name||currentUser.email;
- $("#user-name").textContent=name;$("#greeting").textContent=`Dashboard ${roleName[role]||"Pengguna"}`;
+ $("#user-name").textContent=name;const avatar=document.querySelector(".user-avatar");if(avatar){avatar.innerHTML=profile.avatar_url?`<img src="${esc(profile.avatar_url)}" alt="Foto profil">`:(profile.full_name||currentUser.email||"F").charAt(0).toUpperCase();avatar.addEventListener("click",()=>location.href="module.html?view=profile");avatar.setAttribute("role","button");avatar.setAttribute("tabindex","0");avatar.setAttribute("aria-label","Edit profil");}$("#greeting").textContent=`Dashboard ${roleName[role]||"Pengguna"}`;
  const links={
   student:[["assessment","Asesmen diri"],["career","Eksplorasi karier"],["information","Pendidikan & profesi"],["recommendation","Rekomendasi karier"],["plan","Perencanaan karier"],["consult","Konsultasi BK"],["resources","Materi edukasi"],["profile","Edit akun"]],
-  counselor:[["students","Data siswa"],["assessments","Hasil asesmen"],["plans","Monitoring rencana"],["consultations","Layanan konseling"],["resources","Materi karier"]],
-  admin:[["users","Manajemen pengguna"],["resources","Manajemen konten"],["fields","Bidang karier"],["system","Sistem"]]
+  counselor:[["students","Data siswa"],["assessments","Hasil asesmen"],["plans","Monitoring rencana"],["consultations","Layanan konseling"],["resources","Materi karier"],["profile","Edit profil"]],
+  admin:[["users","Manajemen pengguna"],["resources","Manajemen konten"],["fields","Bidang karier"],["system","Sistem"],["profile","Edit profil"]]
  };
  const items=links[role]||[];
  $("#side-nav").innerHTML=`<a class="active" href="dashboard.html">Ringkasan</a>`+items.map(([id,t])=>`<a href="module.html?view=${id}">${t}</a>`).join("");
@@ -30,7 +30,7 @@ function homeView(role){
  const name=role==="admin"?"Future.id":esc((profile.full_name||roleName[role]).split(" ")[0]);
  const intro={student:"Kenali potensi, jelajahi pilihan pendidikan dan profesi, lalu susun langkah menuju masa depanmu.",counselor:"Pantau perkembangan siswa, analisis hasil asesmen, dan berikan tindak lanjut konseling karier.",admin:"Kelola akun pengguna, konten edukasi, katalog karier, dan pengaturan operasional website."};
  const cards={
- student:[["assessment","clipboard-check","Eksplorasi diri & asesmen","Kenali minat, bakat, potensi, dan kecenderungan karier."],["information","graduation-cap","Pendidikan & dunia kerja","Jelajahi jurusan, perguruan tinggi, profesi, dan keterampilan."],["recommendation","compass","Rekomendasi karier","Temukan bidang yang selaras dengan refleksi asesmenmu."],["plan","target","Perencanaan karier","Susun tujuan, target, dan langkah pengembangan diri."],["consult","messages-square","Konsultasi Guru BK","Ajukan konsultasi dan pantau tindak lanjut."],["resources","book-open","Materi edukasi karier","Baca materi dan panduan pengembangan karier."],["profile","user-round","Edit akun","Perbarui nama dan NIS akunmu."]],
+ student:[["assessment","clipboard-check","Eksplorasi diri & asesmen","Kenali minat, bakat, potensi, dan kecenderungan karier."],["information","graduation-cap","Pendidikan & dunia kerja","Jelajahi jurusan, perguruan tinggi, profesi, dan keterampilan."],["recommendation","compass","Rekomendasi karier","Temukan bidang yang selaras dengan refleksi asesmenmu."],["plan","target","Perencanaan karier","Susun tujuan, target, dan langkah pengembangan diri."],["consult","messages-square","Konsultasi Guru BK","Ajukan konsultasi dan pantau tindak lanjut."],["resources","book-open","Materi edukasi karier","Baca materi dan panduan pengembangan karier."],["profile","user-round","Edit profil","Perbarui foto dan informasi akunmu."]],
  counselor:[["students","users","Data siswa","Lihat daftar siswa yang membutuhkan pendampingan."],["assessments","chart-no-axes-combined","Hasil asesmen","Tinjau hasil eksplorasi minat dan kecenderungan karier."],["plans","target","Monitoring perencanaan","Pantau tujuan dan langkah karier siswa."],["consultations","messages-square","Layanan konseling","Kelola pengajuan, jadwal, dan tindak lanjut konsultasi."],["resources","book-open","Materi karier","Terbitkan artikel dan materi edukasi untuk siswa."]],
  admin:[["users","users-round","Manajemen pengguna","Kelola akun dan hak akses Siswa, Guru BK, dan Admin."],["resources","files","Manajemen konten","Kelola artikel, materi, dan tautan edukasi."],["fields","briefcase-business","Katalog bidang karier","Kelola informasi bidang dan kompetensi karier."],["system","settings","Pengelolaan sistem","Lihat informasi konfigurasi dan status fitur sistem."]]
  };
